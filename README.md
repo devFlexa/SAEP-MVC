@@ -1,5 +1,7 @@
 # Product catalog · ASP.NET Core MVC
 
+**Teaching example** · .NET 8 · Razor · Identity · SQL Server
+
 A teaching application for managing product names, prices and stock through server-rendered forms. It combines .NET 8, Razor, ASP.NET Core Identity, EF Core and SQL Server.
 
 ## How a request moves
@@ -45,3 +47,7 @@ The UI uses MVC actions under `/Produtos`, including Create, Details, Edit and D
 ## Known limits
 
 The model requires a name and a price from 0.1 to 99999. Stock has no explicit minimum. Before any deployment, enforce authorization and antiforgery validation for writes, test anonymous and authenticated flows and handle records removed between requests. Pin package versions for repeatable restores.
+
+## Verification scope
+
+A redirect from the home page verifies navigation only. Test authenticated access, rejected requests and database writes separately before deployment.
