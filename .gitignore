@@ -1,0 +1,12 @@
+# Local .NET outputs and editor state
+[Bb]in/
+[Oo]bj/
+.vs/
+*.user
+*.suo
+.tools/
+TestResults/
+.env
+.env.*
+!.env.example
+appsettings.Local.json
