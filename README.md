@@ -1,27 +1,33 @@
-# Product catalog · ASP.NET Core MVC
+# Catálogo de produtos · ASP.NET Core MVC
 
-**Teaching example** · .NET 8 · Razor · Identity · SQL Server
+**Exemplo didático** · .NET 8 · Razor · Identity · EF Core · SQL Server
 
-A teaching application for managing product names, prices and stock through server-rendered forms. It combines .NET 8, Razor, ASP.NET Core Identity, EF Core and SQL Server.
+Aplicação de ensino para cadastrar produtos, preços e estoque em formulários renderizados no servidor. O projeto combina ASP.NET Core MVC, Identity, EF Core e SQL Server.
 
-## How a request moves
+## Fluxo de uma requisição
 
 ```mermaid
 flowchart LR
     Root["/"] --> H[HomeController.LoginRedirect]
-    H -->|Anonymous| I[Identity login]
-    H -->|Signed in| P[ProdutosController]
+    H -->|Anônimo| I[Login do Identity]
+    H -->|Autenticado| P[ProdutosController]
     P --> D[ApplicationDbContext] --> S[(SQL Server)]
-    P --> V[Razor views]
+    P --> V[Views Razor]
 ```
 
-The diagram describes entry through the home page. A redirect is a navigation choice. Access policies must be enforced separately on product actions.
+O diagrama descreve a navegação iniciada pela página inicial. Um redirecionamento escolhe a página de destino; não aplica sozinho políticas de acesso às ações de produtos.
 
-[Program.cs](Program.cs) configures Identity, routing and the database. [Controllers](Controllers) handles requests, [Models](Models) contains form validation, [Views/Produtos](Views/Produtos) renders the catalog and [Data](Data) and [Migrations](Migrations) define persistence. Keeping CRUD in the controller makes the full MVC request easy to trace in class.
+`Program.cs` configura Identity, rotas e banco. `Controllers/` trata as requisições, `Models/` contém validações, `Views/Produtos/` renderiza o catálogo e `Data/` e `Migrations/` definem persistência. O CRUD permanece no controller para deixar o fluxo MVC visível durante a aula.
 
-## Run locally
+## Pré-requisitos
 
-Use the .NET 8 SDK, SQL Server and the matching EF Core CLI. Run these PowerShell commands from the repository root. The example uses Windows LocalDB with integrated authentication and a dedicated development database. For another instance, set the same environment variable through your local secret store. Never commit credentials.
+- SDK do .NET 8.
+- SQL Server LocalDB ou outra instância SQL Server local.
+- CLI do EF Core 8.0.11, conforme o exemplo abaixo.
+
+## Executar localmente
+
+Os comandos usam Windows LocalDB com autenticação integrada e uma base de desenvolvimento dedicada. Execute-os na raiz:
 
 ```powershell
 dotnet restore
@@ -33,21 +39,20 @@ $env:ASPNETCORE_ENVIRONMENT = 'Development'
 dotnet run --no-launch-profile --urls http://localhost:5080
 ```
 
-The environment variable overrides `ConnectionStrings:DefaultConnection` in `appsettings.json`. Check the target before running migrations. Use only disposable data and a local interface.
+A variável substitui `ConnectionStrings:DefaultConnection` de `appsettings.json`. Confira a instância antes de aplicar migrations e use somente dados descartáveis. Não armazene credenciais no repositório.
 
-## Manual acceptance check
+## Verificação manual
 
-1. Open [the application](http://localhost:5080/) in a new browser session. The home action should redirect to the Identity login page. Use a disposable local account.
-2. Open the product list, create a product with a name, a price of 10 and stock of 3. Search for part of the name via `/Produtos?search=Demo` if you named it Demo.
-3. Open details, edit the quantity, reload the record and confirm the change. Submit a price of zero and check for validation feedback.
-4. Delete the test record and confirm it disappears from the list.
+1. Abra `http://localhost:5080/` em uma sessão do navegador. A página inicial redireciona para o login do Identity.
+2. Com uma conta local descartável, abra a lista de produtos e crie um registro.
+3. Consulte detalhes, edite o estoque, recarregue e confira a persistência.
+4. Envie um preço abaixo do limite para observar a validação.
+5. Exclua o registro de teste e confira a lista.
 
-The UI uses MVC actions under `/Produtos`, including Create, Details, Edit and Delete. There is no separate JSON API or automated test suite.
+As ações MVC incluem Create, Details, Edit e Delete em `/Produtos`. Não há API JSON separada nem suíte automatizada.
 
-## Known limits
+## Limitações conhecidas
 
-The model requires a name and a price from 0.1 to 99999. Stock has no explicit minimum. Before any deployment, enforce authorization and antiforgery validation for writes, test anonymous and authenticated flows and handle records removed between requests. Pin package versions for repeatable restores.
+O modelo exige nome e preço entre 0,1 e 99999; o estoque não tem mínimo explícito. Antes de implantar, verifique autorização e antifalsificação nas operações de escrita, teste fluxos anônimos e autenticados e trate registros removidos durante uma requisição.
 
-## Verification scope
-
-A redirect from the home page verifies navigation only. Test authenticated access, rejected requests and database writes separately before deployment.
+Um redirecionamento da página inicial confirma apenas navegação; ele não comprova autorização dos endpoints. [Versão em inglês](README.en.md).
